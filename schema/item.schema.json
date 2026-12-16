@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "銘柄の基本情報 (item.yaml)",
+  "type": "object",
+  "required": ["code", "name", "name_en", "market", "sector", "fiscal_year_end", "ir_url"],
+  "properties": {
+    "code": { "type": "string", "pattern": "^[0-9A-Z]{4}$", "description": "証券コード(4桁)" },
+    "name": { "type": "string", "description": "社名(日本語)" },
+    "name_en": { "type": "string", "description": "社名(英語)。不明なら「不明」" },
+    "market": { "type": "string", "enum": ["プライム", "スタンダード", "グロース", "不明"] },
+    "sector": { "type": "string", "description": "東証33業種" },
+    "fiscal_year_end": { "type": "string", "description": "決算月(例: 3月)" },
+    "ir_url": { "type": "string", "description": "IRページのURL" },
+    "indices": { "type": "array", "items": { "type": "string" }, "description": "採用指数(例: TOPIX Core30, 日経225)" },
+    "notes": { "type": "string" }
+  },
+  "additionalProperties": false
+}

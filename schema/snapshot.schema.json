@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "スナップショットのフロントマター",
+  "type": "object",
+  "required": ["code", "name", "as_of", "period", "accounting_standard", "confidence", "tags", "sources"],
+  "properties": {
+    "code": { "type": "string", "pattern": "^[0-9A-Z]{4}$" },
+    "name": { "type": "string" },
+    "as_of": { "type": "string", "format": "date", "description": "その状態だった時点(決算期末など)。資料の公開日ではない" },
+    "period": { "type": "string", "description": "対象期間(例: 2026年3月期 通期)" },
+    "accounting_standard": { "type": "string", "enum": ["JGAAP", "IFRS", "USGAAP", "不明"] },
+    "confidence": { "type": "string", "enum": ["高", "中", "低"] },
+    "tags": {
+      "type": "object",
+      "required": ["sector"],
+      "properties": {
+        "sector": { "type": "string", "description": "東証33業種" },
+        "themes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["title", "url", "published"],
+        "properties": {
+          "title": { "type": "string" },
+          "url": { "type": "string" },
+          "published": { "type": "string", "format": "date" }
+        }
+      }
+    }
+  }
+}
