@@ -28,7 +28,13 @@ schema/item.schema.json                      # item.yaml のスキーマ
 schema/snapshot.schema.json                  # スナップショットのフロントマターのスキーマ
 docs/CONTRIBUTING.md                         # 追加手順と書き方ルール
 notes/                                       # 調査メモ
+site/                                        # 簡易確認サイトの生成(site/build.py)
+terraform/                                   # サイトの公開先(S3 + CloudFront)
 ```
+
+## 簡易確認サイト
+
+`python site/build.py` で `dist/` に一覧と銘柄ページを生成します。AWS への公開手順は [docs/site-infra.md](docs/site-infra.md) を参照してください。
 
 ## 収録銘柄
 

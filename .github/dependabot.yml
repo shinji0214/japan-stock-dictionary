@@ -1,0 +1,24 @@
+# 依存バージョンの更新 PR を Dependabot に作らせる
+# Terraform(本体・AWS プロバイダ)は対象にしない。2026-12 の HashiCorp の侵害を受け、
+# 安全が確認されるまで手動で、公開日と changelog を確かめてから上げる(docs/site-infra.md)。
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "deps"
+
+  - package-ecosystem: "pip"
+    directory: "/site"
+    schedule:
+      interval: "monthly"
+    groups:
+      python:
+        patterns: ["*"]
+    commit-message:
+      prefix: "deps"

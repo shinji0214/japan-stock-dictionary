@@ -1,0 +1,13 @@
+# サイト生成物
+dist/
+__pycache__/
+
+# Terraform(.terraform.lock.hcl はバージョン固定のためコミットする)
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+.env
+*.pem
