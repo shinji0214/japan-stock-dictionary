@@ -1,0 +1,4 @@
+# サイト生成(site/build.py)に使うライブラリ。Dependabot が更新 PR を作る
+PyYAML==6.0.4
+Markdown==3.11.4
+jsonschema==4.26.0

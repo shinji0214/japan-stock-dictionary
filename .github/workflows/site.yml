@@ -1,0 +1,83 @@
+# サイトの生成・公開
+#   PR       : スキーマ検証 + サイト生成(AWS には触らない)
+#   main push: 上に加えて S3 へ同期し、CloudFront のキャッシュを消す
+name: サイトの生成・公開
+
+on:
+  pull_request:
+    paths: ["items/**", "schema/**", "site/**", ".github/workflows/site.yml"]
+  push:
+    branches: [main]
+    paths: ["items/**", "schema/**", "site/**", ".github/workflows/site.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Python ライブラリ
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet -r site/requirements.txt
+
+      - name: メタデータのスキーマ検証
+        run: .venv/bin/python site/build.py --check
+
+      - name: サイト生成
+        run: .venv/bin/python site/build.py
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+      contents: read
+    concurrency:
+      group: site-deploy
+      cancel-in-progress: false
+    steps:
+      # 検証済みの build と同じコミットからもう一度生成する(Artifact の受け渡しを省くため)
+      - uses: actions/checkout@v7.0.1
+
+      - name: サイト生成
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet -r site/requirements.txt
+          .venv/bin/python site/build.py
+
+      - uses: aws-actions/configure-aws-credentials@v6.3.2
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ap-northeast-1
+          mask-aws-account-id: true
+
+      - name: S3 へ同期して CloudFront のキャッシュを消す
+        env:
+          PROJECT: ${{ vars.PROJECT }}
+        run: |
+          ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+          echo "::add-mask::${ACCOUNT_ID}"
+          BUCKET="${PROJECT}-site-${ACCOUNT_ID}"
+          if ! aws s3api head-bucket --bucket "${BUCKET}" 2>/dev/null; then
+            echo "::warning::サイト用バケットがまだありません。先に「構築・削除(Terraform)」で apply してください。"
+            exit 0
+          fi
+          aws s3 sync dist/ "s3://${BUCKET}/" --delete --only-show-errors
+          DIST_ID=$(aws cloudfront list-distributions \
+            --query "DistributionList.Items[?Comment=='${PROJECT}-site'].Id | [0]" --output text)
+          aws cloudfront create-invalidation --distribution-id "${DIST_ID}" --paths "/*" --query Invalidation.Id --output text
+          DOMAIN=$(aws cloudfront list-distributions \
+            --query "DistributionList.Items[?Comment=='${PROJECT}-site'].DomainName | [0]" --output text)
+          echo "公開URL: https://${DOMAIN}/" | tee -a "$GITHUB_STEP_SUMMARY"
