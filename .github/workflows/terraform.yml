@@ -45,7 +45,7 @@ jobs:
       - name: Terraform をインストール(バージョンとハッシュを固定)
         run: ../../.github/scripts/install-terraform.sh
 
-      - uses: aws-actions/configure-aws-credentials@v6.3.2
+      - uses: aws-actions/configure-aws-credentials@v6.3.3
         with:
           role-to-assume: ${{ secrets.AWS_PLAN_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
@@ -105,7 +105,7 @@ jobs:
       - name: Terraform をインストール(バージョンとハッシュを固定)
         run: ../../.github/scripts/install-terraform.sh
 
-      - uses: aws-actions/configure-aws-credentials@v6.3.2
+      - uses: aws-actions/configure-aws-credentials@v6.3.3
         with:
           role-to-assume: ${{ secrets.AWS_APPLY_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
